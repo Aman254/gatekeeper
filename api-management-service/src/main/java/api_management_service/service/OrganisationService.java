@@ -1,14 +1,21 @@
 package api_management_service.service;
 
 import api_management_service.dto.requestDto.OrganizationRequest;
+import api_management_service.dto.requestDto.TenantAdminRequest;
 import api_management_service.dto.responseDto.OrganizationResponse;
 import api_management_service.dto.responseDto.OrganizationStatusRequest;
+import api_management_service.dto.responseDto.TenantAdminResponse;
+import api_management_service.entity.ManagementUser;
 import api_management_service.entity.Organization;
 import api_management_service.entity.OrganizationStatus;
+import api_management_service.entity.Role;
 import api_management_service.exception.ApiException;
+import api_management_service.repository.ManagementUserRepository;
 import api_management_service.repository.OrganisationRepository;
+import api_management_service.repository.RoleRepository;
 import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +27,18 @@ import java.util.List;
 public class OrganisationService {
 
     private final OrganisationRepository organisationRepository;
+    private final ManagementUserRepository managementUserRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public OrganisationService(OrganisationRepository organisationRepository) {
+    public OrganisationService(OrganisationRepository organisationRepository, ManagementUserRepository managementUserRepository, RoleRepository roleRepository
+            , PasswordEncoder passwordEncoder) {
         this.organisationRepository = organisationRepository;
+        this.managementUserRepository = managementUserRepository;
+        this.roleRepository = roleRepository;
+        this.passwordEncoder = passwordEncoder;
     }
+
 
     @Transactional
     public OrganizationResponse create(OrganizationRequest request) {
@@ -97,13 +112,81 @@ public class OrganisationService {
 
     }
 
+    public TenantAdminResponse createTenantAdmin(Long organizationId, TenantAdminRequest request) {
+        long startedAt = System.nanoTime();
+        Organization organization = getOrganization(organizationId);
+
+        if (managementUserRepository.findByOrganizationId(organizationId).isPresent()) {
+            throw new ApiException(HttpStatus.CONFLICT, "This organization already has a tenant administrator");
+        }
+
+        if (managementUserRepository.existsByUsername(request.getUsername())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Username already exists");
+        }
+
+        Role role = roleRepository.findByName("TENANT_ADMIN").orElseThrow(() -> new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "TENANT_ADMIN role is missing"));
+
+        ManagementUser user = new ManagementUser();
+        user.setOrganization(organization);
+        user.setRole(role);
+        user.setUsername(request.getUsername());
+        user.setPassword_hash(passwordEncoder.encode(request.getPassword()));
+        user.setEnabled(request.isEnabled());
+        user.setCreated_at(LocalDateTime.now());
+        user.setUpdated_at(LocalDateTime.now());
+        managementUserRepository.save(user);
+
+        return TenantAdminResponse.from(user);
+    }
+
+    @Transactional(readOnly = true)
+    public TenantAdminResponse getTenantAdmin(Long organizationId) {
+
+        return TenantAdminResponse.from(getTenantEntity(organizationId));
+
+    }
+
+    @Transactional
+    public TenantAdminResponse updateTenantAdmin(Long organizationId, TenantAdminRequest request) {
+        long startedAt = System.nanoTime();
+        ManagementUser user = getTenantEntity(organizationId);
+
+        if (!user.getUsername().equals(request.getUsername())
+                && managementUserRepository.existsByUsername(request.getUsername())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Username already exists");
+        }
+
+        user.setUsername(request.getUsername());
+        user.setPassword_hash(passwordEncoder.encode(request.getPassword()));
+        user.setEnabled(request.isEnabled());
+        user.setUpdated_at(LocalDateTime.now());
+
+        return TenantAdminResponse.from(user);
+    }
+
+    public void deleteTenantAdmin(Long organizationId) {
+        long startedAt = System.nanoTime();
+
+        ManagementUser user = getTenantEntity(organizationId);
+
+        managementUserRepository.delete(user);
+    }
+
     // Common functionalities
+    private ManagementUser getTenantEntity(Long organizationId) {
+        getOrganization(organizationId);
+        return managementUserRepository.findByOrganizationId(organizationId).orElseThrow(() ->
+                new ApiException(HttpStatus.NOT_FOUND, "Tenant administrator not found"));
+    }
+
+
     private Organization getOrganization(Long id) {
         return organisationRepository.findByIdAndStatusNot(id, OrganizationStatus.DELETED).orElseThrow(() ->
                 new ApiException(HttpStatus.NOT_FOUND, "Organization not found with: " + id));
     }
 
-    public void checkUnique(String name, String slug, Long currentId) {
+
+    private void checkUnique(String name, String slug, Long currentId) {
         if (organisationRepository.existsByNameIgnoreCase(name)) {
             Organization current = currentId == null ? null : organisationRepository.findById(currentId).orElse(null);
 
