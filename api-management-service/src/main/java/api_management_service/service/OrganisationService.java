@@ -2,6 +2,7 @@ package api_management_service.service;
 
 import api_management_service.dto.requestDto.OrganizationRequest;
 import api_management_service.dto.requestDto.TenantAdminRequest;
+import api_management_service.dto.requestDto.TenantOrganizationRequest;
 import api_management_service.dto.responseDto.OrganizationResponse;
 import api_management_service.dto.responseDto.OrganizationStatusRequest;
 import api_management_service.dto.responseDto.TenantAdminResponse;
@@ -30,13 +31,15 @@ public class OrganisationService {
     private final ManagementUserRepository managementUserRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TenantContext tenantContext;
 
     public OrganisationService(OrganisationRepository organisationRepository, ManagementUserRepository managementUserRepository, RoleRepository roleRepository
-            , PasswordEncoder passwordEncoder) {
+            , PasswordEncoder passwordEncoder, TenantContext tenantContext) {
         this.organisationRepository = organisationRepository;
         this.managementUserRepository = managementUserRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tenantContext = tenantContext;
     }
 
 
@@ -112,6 +115,8 @@ public class OrganisationService {
 
     }
 
+    /*************************************** Tenant Admin CRUD Operations ****************************************************/
+
     public TenantAdminResponse createTenantAdmin(Long organizationId, TenantAdminRequest request) {
         long startedAt = System.nanoTime();
         Organization organization = getOrganization(organizationId);
@@ -172,7 +177,7 @@ public class OrganisationService {
         managementUserRepository.delete(user);
     }
 
-    // Common functionalities
+    /*************************************** Common functionalities ****************************************************/
     private ManagementUser getTenantEntity(Long organizationId) {
         getOrganization(organizationId);
         return managementUserRepository.findByOrganizationId(organizationId).orElseThrow(() ->
@@ -205,5 +210,26 @@ public class OrganisationService {
         }
     }
 
+    // Methods for Tenant Admin
+    @Transactional(readOnly = true)
+    public OrganizationResponse getOwnOrganization() {
+        return OrganizationResponse.from(tenantContext.getOrganization());
+    }
+
+    public OrganizationResponse updateOwnOrganization(TenantOrganizationRequest request) {
+        long startedAt = System.nanoTime();
+
+        Organization organization = tenantContext.getOrganization();
+
+        if (!organization.getName().equals(request.getName())
+                && organisationRepository.existsByNameIgnoreCase(request.getName())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Organization name already exists");
+        }
+
+        organization.setName(request.getName());
+        organization.setUpdated_at(LocalDateTime.now());
+
+        return OrganizationResponse.from(organization);
+    }
 
 }

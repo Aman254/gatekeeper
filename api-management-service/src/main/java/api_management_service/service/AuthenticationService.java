@@ -56,7 +56,8 @@ public class AuthenticationService {
                 .issuer("gatekeeper-api-management")
                 .issuedAt(issuedAt)
                 .expiresAt(issuedAt.plusSeconds(expirationSeconds))
-                .subject(user.getUsername());
+                .subject(user.getUsername())
+                .claim("role", role);
         if (organizationId != null) {
             claims.claim("organizationId", organizationId);
         }

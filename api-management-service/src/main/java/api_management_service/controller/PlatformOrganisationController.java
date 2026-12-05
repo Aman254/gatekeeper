@@ -7,7 +7,6 @@ import api_management_service.dto.responseDto.OrganizationStatusRequest;
 import api_management_service.dto.responseDto.TenantAdminResponse;
 import api_management_service.service.OrganisationService;
 import jakarta.validation.Valid;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -58,7 +57,8 @@ public class PlatformOrganisationController {
 
     // CRUD --> Tenant Admins
     @PostMapping("/{organizationId}/tenant-admin")
-    public ResponseEntity<TenantAdminResponse> createTenantAdmin(@PathVariable Long organizationId, @Valid @RequestBody TenantAdminRequest request) {
+    public ResponseEntity<TenantAdminResponse> createTenantAdmin(@PathVariable Long organizationId, @Valid @RequestBody
+    TenantAdminRequest request) {
         return ResponseEntity.ok(organisationService.createTenantAdmin(organizationId, request));
     }
 
@@ -77,5 +77,4 @@ public class PlatformOrganisationController {
         organisationService.deleteTenantAdmin(organizationId);
         return ResponseEntity.noContent().build();
     }
-
 }
