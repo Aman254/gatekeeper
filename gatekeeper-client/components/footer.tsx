@@ -1,38 +1,38 @@
 "use client"
-import { ShieldCheck, ArrowUpRight } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer id="footer" className="border-t border-zinc-100 px-6 py-10">
-      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-8 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
-              <ShieldCheck size={18} />
-            </div>
-            <span className="font-bold tracking-tight text-zinc-900">
-              gatekeeper.
-            </span>
-          </div>
+<footer
+        id="docs"
+        className="border-t border-border"
+      >
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-5 py-6 sm:flex-row sm:items-center">
+          <span className="text-[12px] font-semibold">
+            gatekeeper.
+          </span>
 
-          <p className="mt-3 text-xs text-zinc-400">
-            One gateway. Total control.
+          <p className="text-[11px] text-muted-foreground">
+            ©  Gatekeeper. Built for developers.
           </p>
-        </div>
 
-        <div className="flex flex-wrap gap-6 text-xs text-zinc-500">
-          <a href="#features" className="hover:text-blue-600">Features</a>
-          <a href="#architecture" className="hover:text-blue-600">Architecture</a>
-          <a href="#" className="hover:text-blue-600">Documentation</a>
-          <a href="https://github.com" className="flex items-center gap-1 hover:text-blue-600">
-            GitHub <ArrowUpRight size={12} />
-          </a>
-        </div>
+          <div className="flex gap-5 text-[11px] text-muted-foreground">
+            <a
+              href="#docs"
+              className="transition-colors hover:text-foreground"
+            >
+              Documentation
+            </a>
 
-        <p className="text-xs text-zinc-400">
-          ©  Gatekeeper. Built for developers.
-        </p>
-      </div>
-    </footer>
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-foreground"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+      </footer>
   );
 }

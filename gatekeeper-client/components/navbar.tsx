@@ -1,52 +1,44 @@
-import { ShieldCheck, ArrowUpRight } from "lucide-react";
+
+import { ShieldCheck } from "lucide-react";
+import Container from "./container";
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-50 border-b border-zinc-100 bg-white/85 backdrop-blur-xl">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <a href="#" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
-            <ShieldCheck size={21} />
+    <header className="border-b border-border">
+      <Container className="">
+        <nav className="flex h-14 items-center justify-between">
+          {/* Logo */}
+          <a href="#" className="flex items-center gap-2">
+            <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <ShieldCheck size={16} />
+            </div>
+
+            <span className="text-[15px] font-semibold tracking-tight">
+              gatekeeper
+            </span>
+          </a>
+
+          {/* Navigation */}
+          <div className="flex items-center gap-6">
+            <div className="hidden items-center gap-6 text-[13px] text-muted-foreground sm:flex">
+              <a href="#features" className="transition-colors hover:text-foreground">
+                Features
+              </a>
+
+              <a href="#docs" className="transition-colors hover:text-foreground">
+                Docs
+              </a>
+            </div>
+
+            <a
+              href="#dashboard"
+              className="rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Get started <span className="ml-1">↗</span>
+            </a>
           </div>
-
-          <span className="text-lg font-bold tracking-tight">
-            gatekeeper<span className="text-blue-600">.</span>
-          </span>
-        </a>
-
-        <div className="hidden items-center gap-8 text-sm text-zinc-500 md:flex">
-          <a href="#features" className="transition hover:text-black">
-            Features
-          </a>
-          <a href="#architecture" className="transition hover:text-black">
-            Architecture
-          </a>
-          <a href="#dashboard" className="transition hover:text-black">
-            Dashboard
-          </a>
-          <a href="#footer" className="transition hover:text-black">
-            Documentation
-          </a>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 sm:block"
-          >
-            {/* <Github size={19} /> */}
-          </a>
-
-          <a
-            href="#"
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-          >
-            Get started <ArrowUpRight size={15} />
-          </a>
-        </div>
-      </nav>
+        </nav>
+      </Container>
     </header>
   );
 }

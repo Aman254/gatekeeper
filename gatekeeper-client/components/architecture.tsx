@@ -1,129 +1,279 @@
+
 "use client";
 
 import {
-  Globe,
-  ShieldCheck,
-  Server,
+  ArrowUpRight,
   ArrowRight,
-  Database,
+  Activity,
+  Globe2,
+  ShieldCheck,
+  Route,
+  Zap,
+  Server,
+  CircleCheck,
+  LockKeyhole,
+  MoreHorizontal,
 } from "lucide-react";
 
-const services = [
-  { name: "User Service", port: "3001" },
-  { name: "Product Service", port: "3002" },
-  { name: "Order Service", port: "3003" },
+import Container from "./container";
+
+const routes = [
+  {
+    method: "GET",
+    endpoint: "/api/v1/users",
+    destination: "users-service",
+    status: "Active",
+    color: "text-emerald-500 bg-emerald-500/10",
+  },
+  {
+    method: "POST",
+    endpoint: "/api/v1/auth/login",
+    destination: "auth-service",
+    status: "Active",
+    color: "text-blue-500 bg-blue-500/10",
+  },
+  {
+    method: "GET",
+    endpoint: "/api/v1/products",
+    destination: "products-service",
+    status: "Active",
+    color: "text-emerald-500 bg-emerald-500/10",
+  },
 ];
 
-import { motion } from "motion/react";
+const controls = [
+  {
+    icon: ShieldCheck,
+    title: "Authentication",
+    description: "Secure every endpoint",
+    number: "01",
+  },
+  {
+    icon: Zap,
+    title: "Rate limiting",
+    description: "Keep traffic under control",
+    number: "02",
+  },
+  {
+    icon: Route,
+    title: "Smart routing",
+    description: "Direct requests to services",
+    number: "03",
+  },
+];
 
 export default function Architecture() {
   return (
-    <section id="architecture" className="px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <div className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
-            Architecture
-          </span>
+    <section
+      id="architecture"
+      className="relative overflow-hidden border-t border-border"
+    >
+      <Container className="border-x">
+        <div className="relative mx-auto max-w-6xl px-5 py-20 sm:py-24">
 
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
-            One entry point.
-            <br />
-            <span className="text-zinc-400">Multiple possibilities.</span>
-          </h2>
+          {/* Subtle background decoration */}
+          <div className="pointer-events-none absolute right-0 top-20 h-72 w-72 rounded-full bg-primary/[0.06] blur-[100px]" />
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500">
-            Every request passes through Gatekeeper before reaching
-            your backend services. One centralized place to manage
-            your API traffic.
-          </p>
-        </div>
+          {/* Section heading */}
+          <div className="relative grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
 
-        <div className="mt-16 rounded-3xl border border-zinc-200 bg-zinc-50/70 p-6 sm:p-12">
-          <div className="flex flex-col items-center justify-center gap-4 lg:flex-row lg:gap-8">
-            {/* Client */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="flex w-full max-w-[190px] flex-col items-center rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100">
-                <Globe size={23} />
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.06] px-3 py-1.5">
+                <Activity size={13} className="text-primary" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+                  Traffic management
+                </span>
               </div>
 
-              <p className="mt-4 text-sm font-semibold">API Client</p>
-              <p className="mt-1 text-xs text-zinc-400">
-                Incoming requests
+              <h2 className="mt-5 max-w-lg text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
+                Every route.
+                <br />
+                <span className="text-muted-foreground">
+                  One place to control.
+                </span>
+              </h2>
+            </div>
+
+            <div className="max-w-md lg:ml-auto lg:pb-1">
+              <p className="text-sm leading-7 text-muted-foreground sm:text-base">
+                Manage how requests reach your backend services.
+                Configure routes, protect endpoints and keep
+                your API traffic organized through one gateway.
               </p>
-            </motion.div>
-
-            <ArrowRight className="rotate-90 text-blue-500 lg:rotate-0" />
-
-            {/* Gateway */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.15 }}
-              className="w-full max-w-[240px] rounded-2xl border-2 border-blue-500 bg-white p-6 shadow-xl shadow-blue-100"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white">
-                <ShieldCheck size={24} />
-              </div>
-
-              <p className="mt-4 text-base font-bold text-zinc-950">
-                Gatekeeper
-              </p>
-
-              <p className="mt-1 text-xs text-zinc-500">
-                API Gateway
-              </p>
-
-              <div className="mt-5 space-y-2">
-                {["Authentication", "Rate Limiting", "Smart Routing"].map(
-                  (item) => (
-                    <div
-                      key={item}
-                      className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700"
-                    >
-                      ✓ {item}
-                    </div>
-                  )
-                )}
-              </div>
-            </motion.div>
-
-            <ArrowRight className="rotate-90 text-blue-500 lg:rotate-0" />
-
-            {/* Services */}
-            <div className="flex w-full max-w-[210px] flex-col gap-3">
-              {services.map((service, index) => (
-                <motion.div
-                  key={service.name}
-                  initial={{ opacity: 0, x: 15 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2 + index * 0.1 }}
-                  className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-4"
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100">
-                    <Server size={17} className="text-zinc-600" />
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-semibold text-zinc-800">
-                      {service.name}
-                    </p>
-                    <p className="mt-1 text-[10px] text-zinc-400">
-                      Port :{service.port}
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
             </div>
           </div>
+
+          {/* Main visual */}
+          <div className="relative mt-12 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+
+            {/* Window header */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted">
+                  <Route size={17} className="text-primary" />
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold">
+                    Route manager
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Your API endpoints
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="text-[10px] font-medium text-emerald-600">
+                  Gateway operational
+                </span>
+              </div>
+            </div>
+
+            {/* Route table */}
+            <div className="p-4 sm:p-6">
+
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold">
+                    Configured routes
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    API endpoints connected to your services
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Globe2 size={13} />
+                  <span>Public API</span>
+                </div>
+              </div>
+
+              {/* Table headings */}
+              <div className="hidden grid-cols-[90px_1fr_1fr_90px] gap-4 border-b border-border px-3 pb-3 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:grid">
+                <span>Method</span>
+                <span>Endpoint</span>
+                <span>Backend service</span>
+                <span>Status</span>
+              </div>
+
+              {/* Routes */}
+              <div className="divide-y divide-border">
+                {routes.map((route) => (
+                  <div
+                    key={route.endpoint}
+                    className="grid gap-3 px-3 py-4 transition-colors hover:bg-muted/40 sm:grid-cols-[90px_1fr_1fr_90px] sm:items-center sm:gap-4"
+                  >
+                    <div>
+                      <span className={`inline-flex rounded px-2 py-1 font-mono text-[10px] font-semibold ${route.color}`}>
+                        {route.method}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="truncate font-mono text-xs font-medium">
+                        {route.endpoint}
+                      </p>
+                      <p className="mt-1 text-[10px] text-muted-foreground sm:hidden">
+                        {route.destination}
+                      </p>
+                    </div>
+
+                    <div className="hidden items-center gap-2 sm:flex">
+                      <Server
+                        size={14}
+                        className="text-muted-foreground"
+                      />
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {route.destination}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
+                        <CircleCheck size={13} />
+                        {route.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Bottom status */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <LockKeyhole size={14} className="text-primary" />
+                  <span className="text-xs text-muted-foreground">
+                    Centralized API access and routing
+                  </span>
+                </div>
+
+                <span className="text-[10px] font-medium text-muted-foreground">
+                  Illustrative preview
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Feature strip */}
+          <div className="mt-5 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
+            {controls.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <div
+                  key={item.title}
+                  className="group flex items-start gap-4 bg-background p-5 transition-colors hover:bg-muted/40 sm:p-6"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card transition-colors group-hover:border-primary/30 group-hover:bg-primary/[0.06]">
+                    <Icon
+                      size={18}
+                      className="text-muted-foreground transition-colors group-hover:text-primary"
+                    />
+                  </div>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-semibold">
+                        {item.title}
+                      </p>
+                      <span className="font-mono text-[9px] text-muted-foreground">
+                        /{item.number}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <ArrowUpRight
+                    size={14}
+                    className="ml-auto shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Closing line */}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-muted-foreground">
+              Less complexity between your clients and services.
+            </p>
+
+            <a
+              href="#features"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-primary transition-opacity hover:opacity-70"
+            >
+              Explore gateway capabilities
+              <ArrowRight size={14} />
+            </a>
+          </div>
+
         </div>
-      </div>
+      </Container>
     </section>
   );
 }
